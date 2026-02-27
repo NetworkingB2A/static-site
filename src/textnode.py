@@ -1,0 +1,28 @@
+from enum import Enum
+
+class TextType(Enum):
+    TEXT = "text"
+    BOLD = "bold"
+    ITALIC = "italic"
+    CODE = "code"
+    LINK = "link"
+    IMAGE = "image"
+
+class TextNode():
+    def __init__(self, text: str, text_type: TextType, url: str|None = None):
+        self.text = text
+        self.text_type = text_type
+        self.url = url
+    
+    def __eq__(self, other):
+        if isinstance(other, TextType):
+            return (
+                other.text == self.text 
+                and other.text_type.value == self.text_type.value 
+                and other.url == self.url
+            )
+        raise TypeError(f"{other} is not type TextNode!")
+    
+    def __repr__(self):
+        return f"TextNode({self.text}, {self.text_type.value}, {self.url})"
+        
