@@ -7,7 +7,7 @@ class TestTextNode(unittest.TestCase):
         node = TextNode("This is a text node", TextType.BOLD)
         self.assertIsNone(node.url)
 
-    def test_url_none(self):
+    def test_repr(self):
         node = TextNode("This is a text node", TextType.BOLD, "https://www.example.com")
         repr_result = "TextNode(This is a text node, bold, https://www.example.com)"
         self.assertEqual(node.__repr__(), repr_result)
@@ -33,5 +33,5 @@ class TestTextNode(unittest.TestCase):
         self.assertNotEqual(node, node2)
 
 
-    if __name__ == "__main__":
-        unittest.main()
+if __name__ == "__main__":
+    unittest.main()
