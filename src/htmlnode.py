@@ -13,7 +13,7 @@ class HTMLNode():
     def props_to_html(self) -> str:
         props_string = ''
         for k, v in self.props.items():
-            props_string += f'{k}="{v}" '
+            props_string += f' {k}="{v}"'
         return props_string.strip()
 
     def __repr__(self):
@@ -43,3 +43,29 @@ class LeafNode(HTMLNode):
         leaf_string += f'</{self.tag}>'
 
         return leaf_string
+
+class ParentNode(HTMLNode):
+    def __init__(self, tag, children, props = None):
+        super().__init__(tag=tag, children=children, props=props, value=None)
+
+    def __repr__(self):
+        return f'ParentNode(tag={self.tag}, childred={self.children}, props={self.props})'
+
+    def to_html(self):
+        if not self.tag:
+            raise ValueError("ParentNode missing tag attribute")
+        if not self.children:
+            raise ValueError("ParentNode missing children attribute")
+        index = 0
+        parent_string = ""
+        if self.props:
+            props_string = self.props_to_html()
+            parent_string += f'<{self.tag} {props_string}>'
+        else:
+            parent_string += f'<{self.tag}>'
+        while len(self.children) > index:
+            child = self.children[index]
+            parent_string += child.to_html()
+            index += 1
+        parent_string += f"</{self.tag}>"
+        return parent_string
