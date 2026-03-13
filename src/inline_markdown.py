@@ -43,9 +43,13 @@ def split_nodes_image(old_nodes):
     final_nodes = []
     for node in old_nodes:
         i = 0
+        if node.text_type != TextType.TEXT:
+            final_nodes.append(node)
+            continue
         images = extract_markdown_images(node.text)
         if not images:
             final_nodes.append(node)
+            continue
         replaced_string = re.sub(PATTERN, REPLACE_STRING, node.text)
         if replaced_string == REPLACE_STRING:
             final_nodes.append(TextNode(images[i][0], TextType.IMAGE, images[i][1]))
@@ -66,9 +70,13 @@ def split_nodes_link(old_nodes):
     final_nodes = []
     for node in old_nodes:
         i = 0
+        if node.text_type != TextType.TEXT:
+            final_nodes.append(node)
+            continue
         links = extract_markdown_links(node.text)
         if not links:
             final_nodes.append(node)
+            continue
         replaced_string = re.sub(PATTERN, REPLACE_STRING, node.text)
         if replaced_string == REPLACE_STRING:
             final_nodes.append(TextNode(links[i][0], TextType.LINK, links[i][1]))
@@ -84,3 +92,14 @@ def split_nodes_link(old_nodes):
                 i += 1
             
     return final_nodes
+
+
+def text_to_textnodes(text):
+    nodes = [TextNode(text, TextType.TEXT)]
+    
+    nodes = split_nodes_delimiter(nodes, '**', TextType.BOLD)
+    nodes = split_nodes_delimiter(nodes, '_', TextType.ITALIC)
+    nodes = split_nodes_delimiter(nodes, '`', TextType.CODE)
+    nodes = split_nodes_image(nodes)
+    nodes = split_nodes_link(nodes)
+    return nodes
