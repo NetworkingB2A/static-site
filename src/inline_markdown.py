@@ -1,4 +1,5 @@
 from textnode import TextType, TextNode
+import re
 
 def split_nodes_delimiter(old_nodes, delimiter, text_type):
     BOLD = "**"
@@ -28,19 +29,58 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
     return final_nodes
         
             
+def extract_markdown_images(text):
+    PATTERN = r"!\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    return re.findall(PATTERN, text)
+
+def extract_markdown_links(text):
+    PATTERN = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    return re.findall(PATTERN, text)
         
-        
+def split_nodes_image(old_nodes):
+    PATTERN = r"!\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    REPLACE_STRING = "!IMAGE_STRING_REPLACE!"
+    final_nodes = []
+    for node in old_nodes:
+        i = 0
+        images = extract_markdown_images(node.text)
+        if not images:
+            final_nodes.append(node)
+        replaced_string = re.sub(PATTERN, REPLACE_STRING, node.text)
+        if replaced_string == REPLACE_STRING:
+            final_nodes.append(TextNode(images[i][0], TextType.IMAGE, images[i][1]))
+            continue
+        text_list = replaced_string.split(REPLACE_STRING)
+        for text in text_list:
+            if not text:
+                continue
+            final_nodes.append(TextNode(text,TextType.TEXT))
+            if len(text_list) > i + 1:
+                final_nodes.append(TextNode(images[i][0], TextType.IMAGE, images[i][1]))
+                i += 1
+            
+    return final_nodes
+def split_nodes_link(old_nodes):
+    PATTERN = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    REPLACE_STRING = "!LINK_STRING_REPLACE!"
+    final_nodes = []
+    for node in old_nodes:
+        i = 0
+        links = extract_markdown_links(node.text)
+        if not links:
+            final_nodes.append(node)
+        replaced_string = re.sub(PATTERN, REPLACE_STRING, node.text)
+        if replaced_string == REPLACE_STRING:
+            final_nodes.append(TextNode(links[i][0], TextType.LINK, links[i][1]))
+            continue
+        text_list = replaced_string.split(REPLACE_STRING)
 
-
-# The logic is identical, the delimiter and 
-# matching text_type are the only thing that changes, 
-# e.g. ** for bold, _ for italic, and a backtick for code. 
-
-# node = TextNode("This is text with a `code block` word", TextType.TEXT)
-# new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
-
-# [
-#     TextNode("This is text with a ", TextType.TEXT),
-#     TextNode("code block", TextType.CODE),
-#     TextNode(" word", TextType.TEXT),
-# ]
+        for text in text_list:
+            if not text:
+                continue
+            final_nodes.append(TextNode(text,TextType.TEXT))
+            if len(text_list) > i + 1:
+                final_nodes.append(TextNode(links[i][0], TextType.LINK, links[i][1]))
+                i += 1
+            
+    return final_nodes
